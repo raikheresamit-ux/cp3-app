@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -361,4 +360,1147 @@
             <option value="lcv">LCV / Minibus</option>
             <option value="bus_truck">Bus / Truck (2-Axle)</option>
             <option value="commercial_3">Heavy Commercial (3-Axle)</option>
-            <
+            <option value="multi_axle">Multi-Axle (4–6 Axle)</option>
+            <option value="oversized">Oversized (7+ Axle)</option>
+          </select>
+          <select id="txModeFilter" class="text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Payment Modes</option>
+            <option value="FASTag">FASTag</option>
+            <option value="UPI">UPI</option>
+            <option value="Cash">Cash</option>
+            <option value="Pass">Monthly Pass</option>
+            <option value="Exempt">Exempt</option>
+          </select>
+          <select id="txLaneFilter" class="text-sm px-3 py-2 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="all">All Lanes</option>
+            <option value="L1">Lane 1</option>
+            <option value="L2">Lane 2</option>
+            <option value="L3">Lane 3</option>
+            <option value="L4">Lane 4</option>
+          </select>
+        </div>
+
+        <div id="txSummaryBar" class="text-xs font-medium text-slate-600 bg-slate-50 rounded-xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2">
+          <span>Showing 0 records</span>
+          <span class="font-bold text-slate-900">Filtered Total: ₹0</span>
+        </div>
+
+        <!-- Ledger Table -->
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                <th class="py-3 px-4 font-semibold">Receipt #</th>
+                <th class="py-3 px-3 font-semibold">Time</th>
+                <th class="py-3 px-3 font-semibold">Vehicle Plate</th>
+                <th class="py-3 px-3 font-semibold">Category</th>
+                <th class="py-3 px-3 font-semibold">Journey</th>
+                <th class="py-3 px-3 font-semibold">Mode / Lane</th>
+                <th class="py-3 px-3 font-semibold text-right">Amount</th>
+                <th class="py-3 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="txLedgerBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: MONTHLY PASSES -->
+    <section id="view-passes" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Issue New Pass Form -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Issue Monthly Commuter Pass</h2>
+          <p class="text-xs text-slate-500 mb-4">Registered plates automatically clear for ₹0 at the terminal.</p>
+
+          <form id="passForm" class="space-y-3.5">
+            <div>
+              <label for="passPlate" class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Number</label>
+              <input id="passPlate" type="text" required placeholder="MP 04 ZB 4510" class="w-full uppercase font-mono text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="passOwner" class="block text-xs font-semibold text-slate-700 mb-1">Owner / Fleet Name</label>
+              <input id="passOwner" type="text" required placeholder="Rohan Sharma" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div>
+              <label for="passCategory" class="block text-xs font-semibold text-slate-700 mb-1">Vehicle Class</label>
+              <select id="passCategory" class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="car">Car / Jeep / Van</option>
+                <option value="lcv">LCV / Minibus</option>
+                <option value="bus_truck">Bus / Truck (2-Axle)</option>
+                <option value="commercial_3">Heavy Commercial (3-Axle)</option>
+              </select>
+            </div>
+            <div>
+              <label for="passExpiry" class="block text-xs font-semibold text-slate-700 mb-1">Valid Until</label>
+              <input id="passExpiry" type="date" required class="w-full text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            </div>
+            <div class="rounded-xl bg-indigo-50 border border-indigo-100 p-3 flex items-center justify-between text-xs">
+              <span class="text-indigo-700 font-medium">Monthly Pass Fee</span>
+              <span id="passFeePreview" class="text-base font-bold text-indigo-900">₹2,500</span>
+            </div>
+            <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition-colors">
+              Issue Pass &amp; Record Payment
+            </button>
+          </form>
+        </div>
+
+        <!-- Active Passes List -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Registered Monthly Passes</h2>
+              <p class="text-xs text-slate-500">Click "Use in Terminal" to test automatic pass detection</p>
+            </div>
+            <span id="passCountBadge" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">0 Passes</span>
+          </div>
+          <div id="passesList" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: ANALYTICS -->
+    <section id="view-analytics" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Revenue by Vehicle Category (₹)</h2>
+          <p class="text-xs text-slate-500 mb-4">Total toll collected across all active vehicle classes</p>
+          <div class="relative h-72">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <h2 class="text-sm font-bold text-slate-900 mb-1">Payment Mode Distribution</h2>
+          <p class="text-xs text-slate-500 mb-4">Breakdown of crossings by collection channel</p>
+          <div class="relative h-72">
+            <canvas id="paymentChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Shift Reconciliation Summary</h2>
+            <p class="text-xs text-slate-500">Cash drawer vs digital FASTag / UPI settlement totals</p>
+          </div>
+        </div>
+        <div id="reconciliationGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: RATES & DEPLOYMENT -->
+    <section id="view-settings" class="tab-view hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Tariff Editor -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Toll Tariff Schedule (INR)</h2>
+              <p class="text-xs text-slate-500">Edit single, return (24h), or monthly pass fees per class</p>
+            </div>
+            <button id="resetRatesBtn" type="button" class="text-xs font-semibold text-slate-600 hover:text-slate-900 px-2.5 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">
+              Reset Defaults
+            </button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                  <th class="py-2.5 pr-3 font-semibold">Vehicle Class</th>
+                  <th class="py-2.5 px-2 font-semibold">Single (₹)</th>
+                  <th class="py-2.5 px-2 font-semibold">Return (₹)</th>
+                  <th class="py-2.5 pl-2 font-semibold">Monthly (₹)</th>
+                </tr>
+              </thead>
+              <tbody id="tariffTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+          <div class="mt-4 flex justify-end">
+            <button id="saveRatesBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors">
+              Save Tariff Schedule
+            </button>
+          </div>
+        </div>
+
+        <!-- Deployment & Hosting Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Deploy to Live Web Hosting</h2>
+              <p class="text-xs text-slate-500">Zero-build single-file bundle ready for production</p>
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-600 leading-relaxed">
+            This application is packaged as a standalone, self-contained HTML web app with local browser persistence. Download the production file as <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800">index.html</code> and publish it live in under 60 seconds:
+          </p>
+
+          <ol class="text-xs text-slate-700 space-y-2 list-decimal list-inside bg-slate-50 rounded-xl p-3.5 border border-slate-200">
+            <li>Click <strong>Download index.html</strong> below.</li>
+            <li>Go to <strong>Netlify Drop</strong>, <strong>Cloudflare Pages</strong>, or <strong>Vercel</strong> (or push to a GitHub repository with GitHub Pages enabled).</li>
+            <li>Drag and drop your folder containing <code class="font-mono text-indigo-700">index.html</code> to receive a public HTTPS URL immediately.</li>
+          </ol>
+
+          <button id="downloadDeployBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="download-cloud" class="w-4 h-4"></i>
+            Download Production index.html
+          </button>
+
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
+            <span class="text-xs text-slate-500">Demo Data Controls</span>
+            <button id="resetDemoBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+              Reset Demo Data
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Digital Receipt Modal -->
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden border border-slate-200">
+      <div id="receiptPrintArea" class="p-6 space-y-4">
+        <div class="text-center border-b border-dashed border-slate-300 pb-4">
+          <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-indigo-50 text-indigo-600 mb-2">
+            <i data-lucide="receipt" class="w-5 h-5"></i>
+          </div>
+          <h3 class="text-base font-bold text-slate-900">NH-46 TOLL PLAZA</h3>
+          <p class="text-xs text-slate-500">TollGate Pro Electronic Receipt</p>
+        </div>
+
+        <div id="receiptDetails" class="space-y-2 text-xs"></div>
+
+        <!-- Crisp SVG Barcode -->
+        <div class="pt-3 border-t border-dashed border-slate-300 flex flex-col items-center">
+          <svg viewBox="0 0 200 36" class="w-48 h-9 text-slate-800" aria-hidden="true">
+            <rect x="4" y="2" width="3" height="32" fill="currentColor"/>
+            <rect x="10" y="2" width="1" height="32" fill="currentColor"/>
+            <rect x="14" y="2" width="4" height="32" fill="currentColor"/>
+            <rect x="22" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="28" y="2" width="5" height="32" fill="currentColor"/>
+            <rect x="37" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="43" y="2" width="1" height="32" fill="currentColor"/>
+            <rect x="48" y="2" width="4" height="32" fill="currentColor"/>
+            <rect x="56" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="62" y="2" width="3" height="32" fill="currentColor"/>
+            <rect x="70" y="2" width="5" height="32" fill="currentColor"/>
+            <rect x="79" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="85" y="2" width="1" height="32" fill="currentColor"/>
+            <rect x="90" y="2" width="4" height="32" fill="currentColor"/>
+            <rect x="98" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="104" y="2" width="3" height="32" fill="currentColor"/>
+            <rect x="112" y="2" width="5" height="32" fill="currentColor"/>
+            <rect x="121" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="128" y="2" width="3" height="32" fill="currentColor"/>
+            <rect x="135" y="2" width="1" height="32" fill="currentColor"/>
+            <rect x="140" y="2" width="4" height="32" fill="currentColor"/>
+            <rect x="148" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="155" y="2" width="5" height="32" fill="currentColor"/>
+            <rect x="165" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="171" y="2" width="3" height="32" fill="currentColor"/>
+            <rect x="178" y="2" width="2" height="32" fill="currentColor"/>
+            <rect x="184" y="2" width="4" height="32" fill="currentColor"/>
+            <rect x="192" y="2" width="3" height="32" fill="currentColor"/>
+          </svg>
+          <p class="text-[10px] text-slate-400 mt-1">Have a safe journey &bull; Emergency Helpline: 1033</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-end gap-2">
+        <button id="printReceiptBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-100 text-slate-700">
+          Print
+        </button>
+        <button id="closeReceiptBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tollgate_pro_state_v1';
+
+      const CATEGORY_META = {
+        car: { label: 'Car / Jeep / Van', short: 'Car/Jeep' },
+        lcv: { label: 'LCV / Minibus', short: 'LCV' },
+        bus_truck: { label: 'Bus / Truck (2-Axle)', short: 'Bus/Truck' },
+        commercial_3: { label: 'Heavy Commercial (3-Axle)', short: '3-Axle' },
+        multi_axle: { label: 'Multi-Axle (4–6 Axle)', short: 'Multi-Axle' },
+        oversized: { label: 'Oversized (7+ Axle)', short: 'Oversized' }
+      };
+
+      const DEFAULT_RATES = {
+        car: { single: 75, return: 115, monthly: 2500 },
+        lcv: { single: 120, return: 180, monthly: 4050 },
+        bus_truck: { single: 255, return: 380, monthly: 8450 },
+        commercial_3: { single: 275, return: 415, monthly: 9200 },
+        multi_axle: { single: 400, return: 600, monthly: 13250 },
+        oversized: { single: 485, return: 725, monthly: 16100 }
+      };
+
+      const DEFAULT_LANES = [
+        { id: 'L1', name: 'Lane 1', type: 'FASTag Express', status: 'active', barrierOpen: false, lastPlate: 'MP 04 CA 7821', count: 14 },
+        { id: 'L2', name: 'Lane 2', type: 'FASTag Express', status: 'active', barrierOpen: false, lastPlate: 'MH 12 RT 4402', count: 11 },
+        { id: 'L3', name: 'Lane 3', type: 'Hybrid (Tag/UPI)', status: 'active', barrierOpen: false, lastPlate: 'RJ 14 GC 9012', count: 9 },
+        { id: 'L4', name: 'Lane 4', type: 'Cash & Heavy', status: 'active', barrierOpen: false, lastPlate: 'MP 09 HG 3319', count: 7 }
+      ];
+
+      function buildSeedState() {
+        const now = Date.now();
+        return {
+          rates: JSON.parse(JSON.stringify(DEFAULT_RATES)),
+          lanes: JSON.parse(JSON.stringify(DEFAULT_LANES)),
+          passes: [
+            { id: 'PASS-101', plate: 'MP 04 ZB 4510', owner: 'Ananya Verma', category: 'car', expiry: '2027-01-31', fee: 2500 },
+            { id: 'PASS-102', plate: 'MP 04 TA 8820', owner: 'Bhopal Express Logistics', category: 'lcv', expiry: '2027-01-25', fee: 4050 },
+            { id: 'PASS-103', plate: 'MP 09 CR 1190', owner: 'Vikram Deshmukh', category: 'car', expiry: '2027-02-15', fee: 2500 }
+          ],
+          transactions: [
+            { id: 'TXN-8901', time: now - 1000 * 60 * 48, plate: 'MP 04 CA 7821', category: 'car', journey: 'single', lane: 'L1', mode: 'FASTag', amount: 75, voided: false },
+            { id: 'TXN-8902', time: now - 1000 * 60 * 39, plate: 'MH 12 RT 4402', category: 'bus_truck', journey: 'single', lane: 'L2', mode: 'FASTag', amount: 255, voided: false },
+            { id: 'TXN-8903', time: now - 1000 * 60 * 31, plate: 'RJ 14 GC 9012', category: 'lcv', journey: 'return', lane: 'L3', mode: 'UPI', amount: 180, voided: false },
+            { id: 'TXN-8904', time: now - 1000 * 60 * 24, plate: 'MP 09 HG 3319', category: 'multi_axle', journey: 'single', lane: 'L4', mode: 'Cash', amount: 400, voided: false },
+            { id: 'TXN-8905', time: now - 1000 * 60 * 15, plate: 'MP 04 ZB 4510', category: 'car', journey: 'pass', lane: 'L1', mode: 'Pass', amount: 0, voided: false },
+            { id: 'TXN-8906', time: now - 1000 * 60 * 9, plate: 'MP 04 EA 1080', category: 'lcv', journey: 'exempt', lane: 'L3', mode: 'Exempt', amount: 0, voided: false },
+            { id: 'TXN-8907', time: now - 1000 * 60 * 4, plate: 'DL 01 AB 6723', category: 'car', journey: 'return', lane: 'L2', mode: 'FASTag', amount: 115, voided: false }
+          ],
+          nextTxnSeq: 8908,
+          nextPassSeq: 104
+        };
+      }
+
+      let state = loadState();
+      let selectedPayMode = 'FASTag';
+      let activeTab = 'operations';
+      let simInterval = null;
+      let categoryChart = null;
+      let paymentChart = null;
+      const barrierTimers = {};
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.rates && parsed.lanes && parsed.transactions) {
+              return parsed;
+            }
+          }
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+        return buildSeedState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      function formatINR(num) {
+        return '₹' + Number(num || 0).toLocaleString('en-IN');
+      }
+
+      function formatTime(ts) {
+        const d = new Date(ts);
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function normalizePlate(str) {
+        return (str || '').toUpperCase().replace(/\s+/g, ' ').trim();
+      }
+
+      function showToast(message, tone = 'info') {
+        const container = document.getElementById('toastContainer');
+        const colors = {
+          info: 'bg-slate-900 text-white border-slate-800',
+          success: 'bg-emerald-700 text-white border-emerald-600',
+          warning: 'bg-amber-600 text-white border-amber-500'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-medium transition-all duration-300 ${colors[tone] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function findActivePass(plate) {
+        const clean = normalizePlate(plate);
+        if (!clean) return null;
+        const today = new Date().toISOString().slice(0, 10);
+        return state.passes.find(p => normalizePlate(p.plate) === clean && p.expiry >= today) || null;
+      }
+
+      function calculateCurrentFee() {
+        const plate = normalizePlate(document.getElementById('plateInput').value);
+        const category = document.getElementById('categorySelect').value;
+        const journey = document.getElementById('journeySelect').value;
+        const activePass = findActivePass(plate);
+        const passBadge = document.getElementById('passBadge');
+
+        if (activePass) {
+          passBadge.classList.remove('hidden');
+        } else {
+          passBadge.classList.add('hidden');
+        }
+
+        const rateObj = state.rates[category] || DEFAULT_RATES.car;
+        let fee = 0;
+        let note = '';
+
+        if (journey === 'exempt') {
+          fee = 0;
+          note = 'Emergency / Government Exempt';
+        } else if (journey === 'pass' || activePass) {
+          fee = 0;
+          note = activePass ? `Covered by ${activePass.id} (${activePass.owner})` : 'Monthly Pass Crossing';
+        } else if (journey === 'return') {
+          fee = rateObj.return;
+          note = 'Return pass valid for 24 hours';
+        } else {
+          fee = rateObj.single;
+          note = 'Standard single journey tariff';
+        }
+
+        document.getElementById('calculatedFee').textContent = formatINR(fee);
+        document.getElementById('feeNote').textContent = note;
+        return { fee, activePass };
+      }
+
+      function triggerBarrier(laneId, plate) {
+        const lane = state.lanes.find(l => l.id === laneId);
+        if (!lane) return;
+        lane.barrierOpen = true;
+        if (plate) {
+          lane.lastPlate = plate;
+          lane.count += 1;
+        }
+        renderLanes();
+
+        if (barrierTimers[laneId]) clearTimeout(barrierTimers[laneId]);
+        barrierTimers[laneId] = setTimeout(() => {
+          lane.barrierOpen = false;
+          renderLanes();
+        }, 2500);
+      }
+
+      function renderKPIs() {
+        const validTx = state.transactions.filter(t => !t.voided);
+        const revenue = validTx.reduce((sum, t) => sum + t.amount, 0);
+        const paidCount = validTx.filter(t => t.amount > 0).length;
+        const freeCount = validTx.length - paidCount;
+        const fastagCount = validTx.filter(t => t.mode === 'FASTag').length;
+        const fastagPct = validTx.length ? Math.round((fastagCount / validTx.length) * 100) : 0;
+        const activeLanes = state.lanes.filter(l => l.status === 'active').length;
+
+        document.getElementById('kpiRevenue').textContent = formatINR(revenue);
+        document.getElementById('kpiRevenueSub').textContent = `${paidCount} paid crossings`;
+        document.getElementById('kpiVehicles').textContent = validTx.length;
+        document.getElementById('kpiVehiclesSub').textContent = `${freeCount} pass / exempt`;
+        document.getElementById('kpiFastag').textContent = `${fastagPct}%`;
+        document.getElementById('kpiFastagSub').textContent = `${fastagCount} RFID auto-debits`;
+        document.getElementById('kpiLanes').textContent = `${activeLanes} / ${state.lanes.length}`;
+        document.getElementById('kpiLanesSub').textContent = activeLanes === state.lanes.length ? 'All barriers operational' : `${state.lanes.length - activeLanes} lane in maintenance`;
+        document.getElementById('navTxCount').textContent = state.transactions.length;
+      }
+
+      function renderLanes() {
+        const grid = document.getElementById('lanesGrid');
+        grid.innerHTML = state.lanes.map(lane => {
+          const isMaint = lane.status === 'maintenance';
+          const badgeClass = isMaint
+            ? 'bg-amber-100 text-amber-800 border-amber-200'
+            : lane.barrierOpen
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+              : 'bg-slate-100 text-slate-700 border-slate-200';
+          const statusText = isMaint ? 'Maintenance' : lane.barrierOpen ? 'Barrier Open' : 'Ready';
+
+          return `
+            <div class="rounded-xl border ${isMaint ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-slate-50/50'} p-3.5 flex flex-col justify-between gap-3 transition-all ${lane.barrierOpen ? 'ring-2 ring-emerald-400/60 barrier-open' : ''}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="font-bold text-sm text-slate-900">${lane.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${badgeClass}">${statusText}</span>
+                  </div>
+                  <p class="text-xs text-slate-500 mt-0.5">${lane.type}</p>
+                </div>
+                <span class="text-xs font-mono font-semibold text-slate-600">${lane.count} veh</span>
+              </div>
+
+              <!-- Visual Boom Barrier -->
+              <div class="h-11 bg-white rounded-lg border border-slate-200 px-3 flex items-center justify-between overflow-hidden">
+                <svg viewBox="0 0 140 36" class="w-32 h-8 shrink-0" aria-hidden="true">
+                  <rect x="6" y="14" width="12" height="18" rx="2" fill="#334155"/>
+                  <circle cx="12" cy="18" r="2.5" fill="${isMaint ? '#f59e0b' : lane.barrierOpen ? '#10b981' : '#ef4444'}"/>
+                  <g class="barrier-arm">
+                    <rect x="16" y="16" width="110" height="4.5" rx="2" fill="#ef4444"/>
+                    <rect x="30" y="16" width="14" height="4.5" fill="#ffffff"/>
+                    <rect x="58" y="16" width="14" height="4.5" fill="#ffffff"/>
+                    <rect x="86" y="16" width="14" height="4.5" fill="#ffffff"/>
+                  </g>
+                </svg>
+                <div class="text-right min-w-0">
+                  <p class="text-[10px] uppercase text-slate-400">Last Plate</p>
+                  <p class="text-xs font-mono font-semibold text-slate-800 truncate">${lane.lastPlate || '—'}</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" data-lane-action="open" data-lane-id="${lane.id}" ${isMaint ? 'disabled' : ''}
+                  class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition-colors ${isMaint ? 'opacity-40 cursor-not-allowed bg-slate-100 text-slate-400 border-slate-200' : 'bg-white hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 text-slate-700 border-slate-200'}">
+                  Open Gate
+                </button>
+                <button type="button" data-lane-action="toggle" data-lane-id="${lane.id}"
+                  class="py-1.5 px-2.5 rounded-lg text-xs font-semibold border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 transition-colors">
+                  ${isMaint ? 'Activate' : 'Maint.'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderRecentTransactions() {
+        const body = document.getElementById('recentTxBody');
+        const recent = state.transactions.slice(0, 5);
+        if (!recent.length) {
+          body.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-xs text-slate-400">No crossings recorded yet.</td></tr>';
+          return;
+        }
+        body.innerHTML = recent.map(tx => `
+          <tr class="hover:bg-slate-50/80 cursor-pointer ${tx.voided ? 'opacity-50 line-through' : ''}" data-receipt-id="${tx.id}">
+            <td class="py-2.5 px-4 font-mono text-xs font-semibold text-slate-900">${tx.plate}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${CATEGORY_META[tx.category]?.short || tx.category}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-600">${tx.lane}</td>
+            <td class="py-2.5 px-3">
+              <span class="inline-flex px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700">${tx.mode}</span>
+            </td>
+            <td class="py-2.5 px-4 text-right font-semibold text-xs text-slate-900">${formatINR(tx.amount)}</td>
+          </tr>
+        `).join('');
+      }
+
+      function getFilteredTransactions() {
+        const q = (document.getElementById('txSearch').value || '').toLowerCase().trim();
+        const cat = document.getElementById('txCategoryFilter').value;
+        const mode = document.getElementById('txModeFilter').value;
+        const lane = document.getElementById('txLaneFilter').value;
+
+        return state.transactions.filter(tx => {
+          if (cat !== 'all' && tx.category !== cat) return false;
+          if (mode !== 'all' && tx.mode !== mode) return false;
+          if (lane !== 'all' && tx.lane !== lane) return false;
+          if (q && !tx.plate.toLowerCase().includes(q) && !tx.id.toLowerCase().includes(q)) return false;
+          return true;
+        });
+      }
+
+      function renderLedger() {
+        const list = getFilteredTransactions();
+        const total = list.filter(t => !t.voided).reduce((s, t) => s + t.amount, 0);
+        const summaryBar = document.getElementById('txSummaryBar');
+        summaryBar.innerHTML = `
+          <span>Showing <strong>${list.length}</strong> of ${state.transactions.length} records</span>
+          <span class="font-bold text-slate-900">Filtered Revenue: ${formatINR(total)}</span>
+        `;
+
+        const body = document.getElementById('txLedgerBody');
+        if (!list.length) {
+          body.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-xs text-slate-400">No matching transactions found.</td></tr>';
+          return;
+        }
+
+        body.innerHTML = list.map(tx => `
+          <tr class="hover:bg-slate-50/80 ${tx.voided ? 'bg-rose-50/40 text-slate-400' : ''}">
+            <td class="py-3 px-4 font-mono text-xs font-semibold text-indigo-700">${tx.id}</td>
+            <td class="py-3 px-3 text-xs text-slate-500 whitespace-nowrap">${formatTime(tx.time)}</td>
+            <td class="py-3 px-3 font-mono text-xs font-semibold text-slate-900 whitespace-nowrap">${tx.plate}</td>
+            <td class="py-3 px-3 text-xs text-slate-600">${CATEGORY_META[tx.category]?.short || tx.category}</td>
+            <td class="py-3 px-3 text-xs capitalize text-slate-600">${tx.journey}</td>
+            <td class="py-3 px-3 text-xs text-slate-600 whitespace-nowrap">${tx.mode} &bull; ${tx.lane}</td>
+            <td class="py-3 px-3 text-right font-semibold text-xs ${tx.voided ? 'line-through text-rose-500' : 'text-slate-900'}">${formatINR(tx.amount)}</td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
+              <button type="button" data-receipt-id="${tx.id}" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Receipt</button>
+              <button type="button" data-void-id="${tx.id}" class="text-xs font-semibold ${tx.voided ? 'text-emerald-600 hover:text-emerald-800' : 'text-rose-600 hover:text-rose-800'}">
+                ${tx.voided ? 'Restore' : 'Void'}
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      function renderPasses() {
+        const listEl = document.getElementById('passesList');
+        document.getElementById('passCountBadge').textContent = `${state.passes.length} Passes`;
+        if (!state.passes.length) {
+          listEl.innerHTML = '<div class="col-span-full py-8 text-center text-xs text-slate-400">No monthly passes issued yet.</div>';
+          return;
+        }
+        const today = new Date().toISOString().slice(0, 10);
+        listEl.innerHTML = state.passes.map(p => {
+          const active = p.expiry >= today;
+          return `
+            <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/40 flex flex-col justify-between gap-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="font-mono text-sm font-bold text-slate-900">${p.plate}</span>
+                  <p class="text-xs text-slate-600 mt-0.5">${p.owner}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${active ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">
+                  ${active ? 'Active' : 'Expired'}
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-xs text-slate-500">
+                <span>${CATEGORY_META[p.category]?.short || p.category}</span>
+                <span>Expires: <strong class="text-slate-700">${p.expiry}</strong></span>
+              </div>
+              <div class="flex items-center gap-2 pt-2 border-t border-slate-200/70">
+                <button type="button" data-use-pass="${p.plate}" data-pass-cat="${p.category}" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition-colors">
+                  Use in Terminal
+                </button>
+                <button type="button" data-revoke-pass="${p.id}" class="py-1.5 px-2.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors">
+                  Revoke
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderTariffTable() {
+        const body = document.getElementById('tariffTableBody');
+        body.innerHTML = Object.keys(CATEGORY_META).map(key => {
+          const r = state.rates[key] || DEFAULT_RATES[key];
+          return `
+            <tr>
+              <td class="py-2.5 pr-3 text-xs font-semibold text-slate-800">${CATEGORY_META[key].label}</td>
+              <td class="py-2 px-2">
+                <input type="number" min="0" step="5" data-rate-cat="${key}" data-rate-type="single" value="${r.single}"
+                  class="w-20 text-xs px-2 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </td>
+              <td class="py-2 px-2">
+                <input type="number" min="0" step="5" data-rate-cat="${key}" data-rate-type="return" value="${r.return}"
+                  class="w-20 text-xs px-2 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </td>
+              <td class="py-2 pl-2">
+                <input type="number" min="0" step="50" data-rate-cat="${key}" data-rate-type="monthly" value="${r.monthly}"
+                  class="w-24 text-xs px-2 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAnalytics() {
+        const validTx = state.transactions.filter(t => !t.voided);
+
+        // Revenue by Category
+        const catKeys = Object.keys(CATEGORY_META);
+        const catLabels = catKeys.map(k => CATEGORY_META[k].short);
+        const catTotals = catKeys.map(k => validTx.filter(t => t.category === k).reduce((s, t) => s + t.amount, 0));
+
+        const catCtx = document.getElementById('categoryChart').getContext('2d');
+        if (categoryChart) categoryChart.destroy();
+        categoryChart = new Chart(catCtx, {
+          type: 'bar',
+          data: {
+            labels: catLabels,
+            datasets: [{
+              label: 'Revenue (₹)',
+              data: catTotals,
+              backgroundColor: '#4f46e5',
+              borderRadius: 8
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+
+        // Payment Modes
+        const modes = ['FASTag', 'UPI', 'Cash', 'Pass', 'Exempt'];
+        const modeCounts = modes.map(m => validTx.filter(t => t.mode === m).length);
+        const payCtx = document.getElementById('paymentChart').getContext('2d');
+        if (paymentChart) paymentChart.destroy();
+        paymentChart = new Chart(payCtx, {
+          type: 'doughnut',
+          data: {
+            labels: modes,
+            datasets: [{
+              data: modeCounts,
+              backgroundColor: ['#4f46e5', '#0ea5e9', '#10b981', '#f59e0b', '#94a3b8'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '64%',
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14, font: { size: 11 } } }
+            }
+          }
+        });
+
+        // Reconciliation Cards
+        const sumByMode = m => validTx.filter(t => t.mode === m).reduce((s, t) => s + t.amount, 0);
+        const cards = [
+          { label: 'FASTag Settlement', val: sumByMode('FASTag'), sub: 'Auto-credited to NHAI pool', color: 'text-indigo-700' },
+          { label: 'UPI / QR Digital', val: sumByMode('UPI'), sub: 'Instant bank settlement', color: 'text-sky-700' },
+          { label: 'Cash in Drawer', val: sumByMode('Cash'), sub: 'Physical shift handover', color: 'text-emerald-700' },
+          { label: 'Voided / Adjusted', val: state.transactions.filter(t => t.voided).reduce((s, t) => s + t.amount, 0), sub: `${state.transactions.filter(t => t.voided).length} voided entries`, color: 'text-rose-600' }
+        ];
+        document.getElementById('reconciliationGrid').innerHTML = cards.map(c => `
+          <div class="rounded-xl border border-slate-200 p-4 bg-slate-50/50">
+            <p class="text-xs font-medium text-slate-500">${c.label}</p>
+            <p class="text-xl font-bold mt-1 ${c.color}">${formatINR(c.val)}</p>
+            <p class="text-[11px] text-slate-400 mt-1">${c.sub}</p>
+          </div>
+        `).join('');
+      }
+
+      function openReceiptModal(txId) {
+        const tx = state.transactions.find(t => t.id === txId);
+        if (!tx) return;
+        const rows = [
+          ['Receipt No.', tx.id],
+          ['Timestamp', new Date(tx.time).toLocaleString()],
+          ['Vehicle Plate', tx.plate],
+          ['Vehicle Class', CATEGORY_META[tx.category]?.label || tx.category],
+          ['Journey Type', tx.journey.toUpperCase()],
+          ['Lane / Booth', tx.lane],
+          ['Payment Mode', tx.mode],
+          ['Status', tx.voided ? 'VOIDED' : 'CLEARED']
+        ];
+        document.getElementById('receiptDetails').innerHTML = rows.map(([k, v]) => `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-slate-500">${k}</span>
+            <span class="font-semibold text-slate-900 font-mono text-right">${v}</span>
+          </div>
+        `).join('') + `
+          <div class="pt-3 mt-2 border-t border-slate-200 flex items-center justify-between text-sm">
+            <span class="font-bold text-slate-700">Total Paid</span>
+            <span class="font-bold text-lg text-indigo-700">${formatINR(tx.amount)}</span>
+          </div>
+        `;
+        document.getElementById('receiptModal').classList.remove('hidden');
+      }
+
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-view').forEach(v => v.classList.add('hidden'));
+        const target = document.getElementById(`view-${tab}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+          if (btn.dataset.tab === tab) {
+            btn.classList.remove('tab-inactive');
+            btn.classList.add('tab-active');
+          } else {
+            btn.classList.remove('tab-active');
+            btn.classList.add('tab-inactive');
+          }
+        });
+
+        document.getElementById('mobileNav').classList.add('hidden');
+
+        if (tab === 'analytics') {
+          renderAnalytics();
+        } else if (tab === 'transactions') {
+          renderLedger();
+        } else if (tab === 'passes') {
+          renderPasses();
+        } else if (tab === 'settings') {
+          renderTariffTable();
+        }
+      }
+
+      function generateRandomPlate() {
+        const states = ['MP', 'MH', 'RJ', 'DL', 'UP', 'GJ'];
+        const st = states[Math.floor(Math.random() * states.length)];
+        const dist = String(Math.floor(Math.random() * 20) + 1).padStart(2, '0');
+        const letters = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+        const l1 = letters[Math.floor(Math.random() * letters.length)];
+        const l2 = letters[Math.floor(Math.random() * letters.length)];
+        const num = String(Math.floor(1000 + Math.random() * 9000));
+        return `${st} ${dist} ${l1}${l2} ${num}`;
+      }
+
+      function simulateVehicleCrossing() {
+        const activeLanes = state.lanes.filter(l => l.status === 'active');
+        if (!activeLanes.length) return;
+        const lane = activeLanes[Math.floor(Math.random() * activeLanes.length)];
+        const cats = ['car', 'car', 'car', 'lcv', 'bus_truck', 'commercial_3', 'multi_axle'];
+        const category = cats[Math.floor(Math.random() * cats.length)];
+        const journey = Math.random() < 0.72 ? 'single' : 'return';
+        const plate = generateRandomPlate();
+        const mode = lane.id === 'L4' ? (Math.random() < 0.6 ? 'Cash' : 'FASTag') : (Math.random() < 0.8 ? 'FASTag' : 'UPI');
+        const amount = state.rates[category][journey];
+
+        const tx = {
+          id: `TXN-${state.nextTxnSeq++}`,
+          time: Date.now(),
+          plate,
+          category,
+          journey,
+          lane: lane.id,
+          mode,
+          amount,
+          voided: false
+        };
+        state.transactions.unshift(tx);
+        saveState();
+        triggerBarrier(lane.id, plate);
+        renderAll();
+        showToast(`${plate} cleared ${lane.name} (${mode} ${formatINR(amount)})`, 'info');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function renderAll() {
+        renderKPIs();
+        renderLanes();
+        renderRecentTransactions();
+        calculateCurrentFee();
+        if (activeTab === 'transactions') renderLedger();
+        if (activeTab === 'passes') renderPasses();
+        if (activeTab === 'analytics') renderAnalytics();
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+
+      document.getElementById('viewAllTxBtn').addEventListener('click', () => switchTab('transactions'));
+
+      document.getElementById('plateInput').addEventListener('input', calculateCurrentFee);
+      document.getElementById('categorySelect').addEventListener('change', calculateCurrentFee);
+      document.getElementById('journeySelect').addEventListener('change', calculateCurrentFee);
+
+      document.getElementById('scanPlateBtn').addEventListener('click', () => {
+        const sample = Math.random() < 0.25 && state.passes.length
+          ? state.passes[0].plate
+          : generateRandomPlate();
+        document.getElementById('plateInput').value = sample;
+        calculateCurrentFee();
+        showToast(`ANPR Camera detected ${sample}`, 'info');
+      });
+
+      document.querySelectorAll('.pay-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedPayMode = btn.dataset.pay;
+          document.querySelectorAll('.pay-btn').forEach(b => {
+            if (b.dataset.pay === selectedPayMode) {
+              b.className = 'pay-btn px-3 py-2 rounded-xl text-xs font-semibold border border-indigo-600 bg-indigo-50 text-indigo-700 transition-colors';
+            } else {
+              b.className = 'pay-btn px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 transition-colors';
+            }
+          });
+        });
+      });
+
+      document.getElementById('tollForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const plate = normalizePlate(document.getElementById('plateInput').value);
+        if (!plate) return;
+        const category = document.getElementById('categorySelect').value;
+        const journey = document.getElementById('journeySelect').value;
+        const laneId = document.getElementById('laneSelect').value;
+        const lane = state.lanes.find(l => l.id === laneId);
+
+        if (lane && lane.status === 'maintenance') {
+          showToast(`${lane.name} is in maintenance. Select an active lane.`, 'warning');
+          return;
+        }
+
+        const { fee, activePass } = calculateCurrentFee();
+        let mode = selectedPayMode;
+        if (journey === 'exempt') mode = 'Exempt';
+        else if (journey === 'pass' || activePass) mode = 'Pass';
+
+        const tx = {
+          id: `TXN-${state.nextTxnSeq++}`,
+          time: Date.now(),
+          plate,
+          category,
+          journey: activePass && journey !== 'exempt' ? 'pass' : journey,
+          lane: laneId,
+          mode,
+          amount: fee,
+          voided: false
+        };
+
+        state.transactions.unshift(tx);
+        saveState();
+        triggerBarrier(laneId, plate);
+        document.getElementById('plateInput').value = '';
+        renderAll();
+        openReceiptModal(tx.id);
+        showToast(`Barrier opened on ${lane ? lane.name : laneId} for ${plate}`, 'success');
+      });
+
+      // Delegated clicks for lanes
+      document.getElementById('lanesGrid').addEventListener('click', e => {
+        const btn = e.target.closest('button[data-lane-action]');
+        if (!btn) return;
+        const laneId = btn.dataset.laneId;
+        const action = btn.dataset.laneAction;
+        const lane = state.lanes.find(l => l.id === laneId);
+        if (!lane) return;
+
+        if (action === 'open' && lane.status === 'active') {
+          triggerBarrier(laneId, null);
+          showToast(`Manual barrier override: ${lane.name} opened`, 'info');
+        } else if (action === 'toggle') {
+          lane.status = lane.status === 'active' ? 'maintenance' : 'active';
+          lane.barrierOpen = false;
+          saveState();
+          renderKPIs();
+          renderLanes();
+          showToast(`${lane.name} set to ${lane.status}`, 'warning');
+        }
+      });
+
+      // Delegated clicks for recent & ledger receipts / void
+      document.getElementById('recentTxBody').addEventListener('click', e => {
+        const row = e.target.closest('tr[data-receipt-id]');
+        if (row) openReceiptModal(row.dataset.receiptId);
+      });
+
+      document.getElementById('txLedgerBody').addEventListener('click', e => {
+        const receiptBtn = e.target.closest('button[data-receipt-id]');
+        if (receiptBtn) {
+          openReceiptModal(receiptBtn.dataset.receiptId);
+          return;
+        }
+        const voidBtn = e.target.closest('button[data-void-id]');
+        if (voidBtn) {
+          const tx = state.transactions.find(t => t.id === voidBtn.dataset.voidId);
+          if (tx) {
+            tx.voided = !tx.voided;
+            saveState();
+            renderAll();
+            showToast(`${tx.id} ${tx.voided ? 'voided' : 'restored'}`, tx.voided ? 'warning' : 'success');
+          }
+        }
+      });
+
+      // Ledger Filters
+      ['txSearch', 'txCategoryFilter', 'txModeFilter', 'txLaneFilter'].forEach(id => {
+        document.getElementById(id).addEventListener('input', renderLedger);
+        document.getElementById(id).addEventListener('change', renderLedger);
+      });
+
+      // Exports
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const rows = [['Receipt ID', 'Timestamp', 'Plate', 'Category', 'Journey', 'Lane', 'Mode', 'Amount (INR)', 'Status']];
+        getFilteredTransactions().forEach(t => {
+          rows.push([
+            t.id,
+            new Date(t.time).toISOString(),
+            t.plate,
+            CATEGORY_META[t.category]?.label || t.category,
+            t.journey,
+            t.lane,
+            t.mode,
+            t.amount,
+            t.voided ? 'VOIDED' : 'CLEARED'
+          ]);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+        downloadFile('toll_transactions.csv', csv, 'text/csv;charset=utf-8');
+        showToast('Exported toll_transactions.csv', 'success');
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        downloadFile('tollgate_backup.json', JSON.stringify(state, null, 2), 'application/json');
+        showToast('Downloaded JSON backup', 'success');
+      });
+
+      // Monthly Pass Form
+      document.getElementById('passCategory').addEventListener('change', e => {
+        const fee = (state.rates[e.target.value] || DEFAULT_RATES.car).monthly;
+        document.getElementById('passFeePreview').textContent = formatINR(fee);
+      });
+
+      document.getElementById('passForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const plate = normalizePlate(document.getElementById('passPlate').value);
+        const owner = document.getElementById('passOwner').value.trim();
+        const category = document.getElementById('passCategory').value;
+        const expiry = document.getElementById('passExpiry').value;
+        if (!plate || !owner || !expiry) return;
+
+        const fee = (state.rates[category] || DEFAULT_RATES.car).monthly;
+        const pass = {
+          id: `PASS-${state.nextPassSeq++}`,
+          plate,
+          owner,
+          category,
+          expiry,
+          fee
+        };
+        state.passes.unshift(pass);
+        saveState();
+        document.getElementById('passForm').reset();
+        setDefaultPassExpiry();
+        renderPasses();
+        showToast(`Issued ${pass.id} for ${plate}`, 'success');
+      });
+
+      document.getElementById('passesList').addEventListener('click', e => {
+        const useBtn = e.target.closest('button[data-use-pass]');
+        if (useBtn) {
+          document.getElementById('plateInput').value = useBtn.dataset.usePass;
+          document.getElementById('categorySelect').value = useBtn.dataset.passCat;
+          document.getElementById('journeySelect').value = 'pass';
+          switchTab('operations');
+          calculateCurrentFee();
+          showToast(`Loaded pass holder ${useBtn.dataset.usePass} in terminal`, 'info');
+          return;
+        }
+        const revBtn = e.target.closest('button[data-revoke-pass]');
+        if (revBtn) {
+          state.passes = state.passes.filter(p => p.id !== revBtn.dataset.revokePass);
+          saveState();
+          renderPasses();
+          showToast('Monthly pass revoked', 'warning');
+        }
+      });
+
+      // Tariff Save & Reset
+      document.getElementById('saveRatesBtn').addEventListener('click', () => {
+        document.querySelectorAll('#tariffTableBody input[data-rate-cat]').forEach(inp => {
+          const cat = inp.dataset.rateCat;
+          const type = inp.dataset.rateType;
+          const val = Math.max(0, Number(inp.value) || 0);
+          if (state.rates[cat]) state.rates[cat][type] = val;
+        });
+        saveState();
+        calculateCurrentFee();
+        showToast('Tariff schedule updated', 'success');
+      });
+
+      document.getElementById('resetRatesBtn').addEventListener('click', () => {
+        state.rates = JSON.parse(JSON.stringify(DEFAULT_RATES));
+        saveState();
+        renderTariffTable();
+        calculateCurrentFee();
+        showToast('Tariffs reset to defaults', 'info');
+      });
+
+      // Download Deployable HTML
+      document.getElementById('downloadDeployBtn').addEventListener('click', () => {
+        const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile('index.html', fullHtml, 'text/html;charset=utf-8');
+        showToast('Downloaded index.html ready for deployment', 'success');
+      });
+
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        state = buildSeedState();
+        saveState();
+        renderAll();
+        renderTariffTable();
+        showToast('Demo plaza data restored', 'info');
+      });
+
+      // Auto-Traffic Simulator
+      document.getElementById('toggleSimBtn').addEventListener('click', () => {
+        const label = document.getElementById('simLabel');
+        const btn = document.getElementById('toggleSimBtn');
+        if (simInterval) {
+          clearInterval(simInterval);
+          simInterval = null;
+          label.textContent = 'Auto Traffic: Off';
+          btn.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+          btn.classList.add('bg-white', 'text-slate-700', 'border-slate-200');
+          showToast('Traffic simulation paused', 'info');
+        } else {
+          simulateVehicleCrossing();
+          simInterval = setInterval(simulateVehicleCrossing, 4500);
+          label.textContent = 'Auto Traffic: On';
+          btn.classList.remove('bg-white', 'text-slate-700', 'border-slate-200');
+          btn.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+          showToast('Live traffic simulation started', 'success');
+        }
+      });
+
+      // Receipt Modal Controls
+      document.getElementById('closeReceiptBtn').addEventListener('click', () => {
+        document.getElementById('receiptModal').classList.add('hidden');
+      });
+      document.getElementById('receiptModal').addEventListener('click', e => {
+        if (e.target.id === 'receiptModal') {
+          document.getElementById('receiptModal').classList.add('hidden');
+        }
+      });
+      document.getElementById('printReceiptBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      function setDefaultPassExpiry() {
+        const d = new Date();
+        d.setDate(d.getDate() + 30);
+        document.getElementById('passExpiry').value = d.toISOString().slice(0, 10);
+      }
+
+      function updateClock() {
+        document.getElementById('liveClock').textContent = new Date().toLocaleTimeString([], {
+          hour: '2-digit', minute: '2-digit', second: '2-digit'
+        });
+      }
+
+      // Initialize
+      setDefaultPassExpiry();
+      updateClock();
+      setInterval(updateClock, 1000);
+      renderAll();
+      renderTariffTable();
+      if (window.lucide) {
+        window.lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
